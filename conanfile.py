@@ -211,6 +211,7 @@ class OpenSSLConan(ConanFile):
             "Linux-*-*": "linux-generic32",
             "Macos-x86-*": "%sdarwin-i386-cc" % self._target_prefix,
             "Macos-x86_64-*": "%sdarwin64-x86_64-cc" % self._target_prefix,
+            "Macos-armv8-*": "darwin64-arm64-cc",
             "Macos-ppc32-*": "%sdarwin-ppc-cc" % self._target_prefix,
             "Macos-ppc32be-*": "%sdarwin-ppc-cc" % self._target_prefix,
             "Macos-ppc64-*": "darwin64-ppc-cc",
