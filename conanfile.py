@@ -478,9 +478,12 @@ class OpenSSLConan(ConanFile):
         if targets:
             command.extend(targets)
         if self.settings.compiler != "Visual Studio":
-            # workaround for random error: size too large (archive member extends past the end of the file)
-            # /Library/Developer/CommandLineTools/usr/bin/ar: internal ranlib command failed
-            if self.settings.os == "Macos" and self._full_version < "1.1.0":
+            # OpenSSL < 1.1.0 is not parallel-safe with Apple's ar/ranlib. Every subdirectory
+            # appends to one libcrypto.a, and under -jN the archive or its index randomly
+            # loses members ("size too large (archive member extends past the end of the
+            # file)", "internal ranlib command failed", or ccgost's _ENGINE_load_gost missing
+            # at link). Every Apple target uses that ar/ranlib, iOS slices included.
+            if tools.is_apple_os(str(self.settings.os)) and self._full_version < "1.1.0":
                 parallel = False
             command.append(("-j%s" % tools.cpu_count()) if parallel else "-j1")
         self.run(" ".join(command), win_bash=self._win_bash)
